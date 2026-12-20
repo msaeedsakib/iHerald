@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>iHerald — UI draft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  .ih {
+    --argent: #EEF0F3;
+    --white: #FFFFFF;
+    --sable: #1C1F26;
+    --muted: #5B6271;
+    --rule: #DADEE5;
+    --azure: #2A4B9B;
+    --azure-ink: #1F3A7A;
+    --or: #C99A1E;
+    --vert: #2F7D55;
+    --gules: #B3322F;
+    --purpure: #6B3F8F;
+    font-family: "Schibsted Grotesk", system-ui, sans-serif;
+    color: var(--sable);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .ih * { box-sizing: border-box; }
+  .ih .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12.5px; }
+  .caption { font-family: var(--font-sans); color: var(--muted-foreground); font-size: 13px; margin: 28px 0 8px; }
+  .caption:first-child { margin-top: 0; }
+
+  .screen { background: var(--argent); border-radius: var(--radius); padding: 0 0 28px; overflow: hidden; }
+  .bar { display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; background: var(--white); border-bottom: 1px solid var(--rule); }
+  .mark { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 17px; letter-spacing: -0.01em; }
+  .mark svg { width: 18px; height: 22px; }
+  .linkbtn { background: none; border: 0; color: var(--azure); font: inherit; font-weight: 500; cursor: pointer; padding: 0; }
+  .col { max-width: 880px; padding: 0 24px; }
+
+  h2 { font-size: 19px; font-weight: 600; letter-spacing: -0.01em; margin: 26px 0 4px; }
+  .lede { color: var(--muted); margin: 0 0 12px; }
+
+  .panel { background: var(--white); border: 1px solid var(--rule); border-radius: 10px; }
+  .biz { display: grid; grid-template-columns: 34px 1fr auto; gap: 14px; padding: 16px 18px; border-top: 1px solid var(--rule); }
+  .biz:first-child { border-top: 0; }
+  .crest { width: 30px; height: 36px; position: relative; }
+  .crest svg { width: 100%; height: 100%; }
+  .crest span { position: absolute; inset: 0 0 6px; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 14px; }
+  .biz-name { font-weight: 600; font-size: 15px; }
+  .status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); margin-left: 10px; font-weight: 400; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--vert); }
+  .dot.bad { background: var(--gules); }
+  .pages { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+  .pages li { display: flex; gap: 8px; align-items: baseline; }
+  .pages .ig { color: var(--muted); }
+  .actions { display: flex; gap: 14px; align-items: flex-start; font-size: 13px; }
+  .actions .danger { color: var(--gules); }
+
+  .btn { display: inline-flex; align-items: center; gap: 6px; border-radius: 7px; padding: 8px 14px; font: inherit; font-weight: 600; font-size: 14px; border: 1px solid transparent; cursor: pointer; }
+  .btn.primary { background: var(--azure); color: #fff; }
+  .btn.quiet { background: var(--white); color: var(--sable); border-color: var(--rule); }
+  .row-end { padding: 14px 18px; border-top: 1px solid var(--rule); }
+
+  .url { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--rule); }
+  table.keys { width: 100%; border-collapse: collapse; }
+  .keys th { text-align: left; font-weight: 500; color: var(--muted); font-size: 13px; padding: 10px 18px 6px; }
+  .keys td { padding: 9px 18px; border-top: 1px solid var(--rule); }
+  .keys td:last-child, .keys th:last-child { text-align: right; }
+  .snippet { margin: 12px 0 0; padding: 12px 14px; background: #F5F6F8; border: 1px solid var(--rule); border-radius: 8px; overflow-x: auto; white-space: pre; }
+
+  .dialog-wrap { background: rgba(28,31,38,.38); border-radius: var(--radius); padding: 36px 16px; display: grid; place-items: center; }
+  .dialog { background: var(--white); border-radius: 12px; width: 100%; max-width: 460px; padding: 22px 22px 18px; box-shadow: 0 18px 40px rgba(28,31,38,.25); }
+  .dialog h3 { margin: 0 0 4px; font-size: 17px; font-weight: 600; }
+  label { display: block; font-weight: 500; margin: 14px 0 5px; }
+  .input { width: 100%; padding: 9px 11px; border: 1px solid var(--rule); border-radius: 7px; font: inherit; background: var(--white); color: var(--sable); }
+  .input:focus, .input.focus { outline: 2px solid var(--azure); outline-offset: 1px; border-color: var(--azure); }
+  .hint { color: var(--muted); font-size: 13px; margin: 5px 0 0; }
+  .err { margin-top: 14px; padding: 10px 12px; border-left: 3px solid var(--gules); background: #FBF1F0; color: #7E2321; border-radius: 0 6px 6px 0; font-size: 13px; }
+  .found { margin-top: 14px; padding: 10px 12px; border-left: 3px solid var(--vert); background: #EFF6F2; border-radius: 0 6px 6px 0; font-size: 13px; }
+  .dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+  .signin { background: var(--argent); border-radius: var(--radius); padding: 56px 24px 60px; }
+  .signin-inner { max-width: 340px; margin: 0 auto; }
+  .signin .mark { font-size: 24px; gap: 12px; margin-bottom: 18px; }
+  .signin .mark svg { width: 26px; height: 32px; }
+  .signin p { color: var(--muted); margin: 0 0 20px; }
+  .signin .btn { width: 100%; justify-content: center; padding: 11px 14px; }
+  .signin .hint { margin-top: 16px; }
+
+  .empty { padding: 26px 18px; }
+  .empty p { margin: 0 0 14px; color: var(--muted); max-width: 46ch; }
+</style>
+</head>
+<body>
+<div class="ih">
+
+<svg width="0" height="0" style="position:absolute">
+  <defs><path id="shield" d="M1 1 H23 V12 C23 20 17 25 12 27.5 C7 25 1 20 1 12 Z"/></defs>
+</svg>
+
+<p class="caption">1 · Dashboard</p>
+<div class="screen">
+  <div class="bar">
+    <div class="mark"><svg viewBox="0 0 24 29"><use href="#shield" fill="var(--or)"/></svg>iHerald</div>
+    <button class="linkbtn">Sign out</button>
+  </div>
+  <div class="col">
+    <h2>Businesses</h2>
+    <p class="lede">Each business is one Meta system user token. Pages and Instagram accounts come from Meta live.</p>
+    <div class="panel">
+      <div class="biz">
+        <div class="crest"><svg viewBox="0 0 24 29"><use href="#shield" fill="var(--azure)"/></svg><span>I</span></div>
+        <div>
+          <div class="biz-name">Irixsoft <span class="status"><i class="dot"></i>Token works · ends <span class="mono">a91F</span></span></div>
+          <ul class="pages">
+            <li>Irixsoft <span class="ig">Instagram @irixsoft</span></li>
+            <li>KampusOne <span class="ig">No Instagram linked</span></li>
+          </ul>
+        </div>
+        <div class="actions"><button class="linkbtn">Rename</button><button class="linkbtn">Replace token</button><button class="linkbtn danger">Remove</button></div>
+      </div>
+      <div class="biz">
+        <div class="crest"><svg viewBox="0 0 24 29"><use href="#shield" fill="var(--vert)"/></svg><span>E</span></div>
+        <div>
+          <div class="biz-name">Emiritrips <span class="status"><i class="dot bad"></i>Meta rejected the token on 18 Dec</span></div>
+          <ul class="pages">
+            <li>Emiritrips <span class="ig">Instagram @emiritrips</span></li>
+          </ul>
+        </div>
+        <div class="actions"><button class="linkbtn">Rename</button><button class="linkbtn">Replace token</button><button class="linkbtn danger">Remove</button></div>
+      </div>
+      <div class="row-end"><button class="btn quiet">Add business</button></div>
+    </div>
+
+    <h2>Connect an agent</h2>
+    <p class="lede">Agents use this address with an access key.</p>
+    <div class="panel">
+      <div class="url"><span class="mono">https://iherald.irixsoft.com/mcp</span><button class="linkbtn">Copy</button></div>
+      <table class="keys">
+        <thead><tr><th>Key</th><th>Created</th><th>Last used</th><th></th></tr></thead>
+        <tbody>
+          <tr><td>Claude Code on MacBook</td><td>20 Dec</td><td>4 minutes ago</td><td><button class="linkbtn danger">Revoke</button></td></tr>
+          <tr><td>Claude Desktop</td><td>20 Dec</td><td>Never</td><td><button class="linkbtn danger">Revoke</button></td></tr>
+        </tbody>
+      </table>
+      <div class="row-end"><button class="btn quiet">Create key</button></div>
+    </div>
+  </div>
+</div>
+
+<p class="caption">2 · Add business (token rejected, then accepted)</p>
+<div class="dialog-wrap">
+  <div class="dialog">
+    <h3>Add business</h3>
+    <label for="n">Name</label>
+    <input id="n" class="input" value="Emiritrips">
+    <label for="t">System user token</label>
+    <input id="t" class="input focus mono" value="EAAagH3x••••••••••••••••••••••••">
+    <p class="hint">Business settings › Users › System users › Generate token.</p>
+    <div class="err">Meta rejected this token: (#190) Invalid OAuth access token. Generate a new one and paste it again.</div>
+    <div class="found">Token works. Found 1 Page: Emiritrips, with Instagram @emiritrips.</div>
+    <div class="dialog-actions"><button class="btn quiet">Cancel</button><button class="btn primary">Check and save</button></div>
+  </div>
+</div>
+
+<p class="caption">3 · New access key, shown once</p>
+<div class="dialog-wrap">
+  <div class="dialog">
+    <h3>Key created</h3>
+    <p class="hint" style="margin-top:0">Copy it now. It won't be shown again.</p>
+    <div class="snippet mono">ihk_6Qm2vT9xLr0bPz4sWcY1eN8a</div>
+    <label>Add it to Claude Code</label>
+    <div class="snippet mono" style="margin-top:0">claude mcp add --transport http iherald \
+  https://iherald.irixsoft.com/mcp \
+  --header "Authorization: Bearer ihk_6Qm2…"</div>
+    <div class="dialog-actions"><button class="btn primary">Done</button></div>
+  </div>
+</div>
+
+<p class="caption">4 · Sign in</p>
+<div class="signin">
+  <div class="signin-inner">
+    <div class="mark"><svg viewBox="0 0 24 29"><use href="#shield" fill="var(--or)"/></svg>iHerald</div>
+    <p>Sign in to manage your businesses and agent keys.</p>
+    <button class="btn primary">Sign in with passkey</button>
+    <p class="hint">No passkey on this device? Run <span class="mono">bun run passkey-link</span> on the server and open the link it prints.</p>
+  </div>
+</div>
+
+<p class="caption">5 · Businesses, empty</p>
+<div class="screen" style="padding-top:4px">
+  <div class="col">
+    <h2>Businesses</h2>
+    <div class="panel"><div class="empty">
+      <p>No businesses yet. Add one with a system user token from Meta Business settings, and its Pages and Instagram accounts will appear here.</p>
+      <button class="btn primary">Add business</button>
+    </div></div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>
