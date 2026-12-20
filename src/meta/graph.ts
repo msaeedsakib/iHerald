@@ -88,6 +88,9 @@ export async function graph<T>(token: string, path: string, options: GraphOption
   const method = options.method ?? "GET";
   const cleanPath = path.replace(/^\/+/, "");
   const url = new URL(cleanPath, GRAPH_API_BASE);
+  if (!url.href.startsWith(GRAPH_API_BASE)) {
+    throw new Error(`Invalid Graph API path: ${path}`);
+  }
   const signal = AbortSignal.timeout(options.timeoutMs);
 
   const searchParams = new URLSearchParams();

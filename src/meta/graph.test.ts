@@ -64,6 +64,19 @@ describe("graph", () => {
     expect(caughtTimeout).toBeInstanceOf(GraphError);
     expect((caughtTimeout as GraphError).kind).toBe("unreachable");
   });
+
+  test("refuses a path that resolves outside graph.facebook.com/v27.0 without sending the token", async () => {
+    let calls = 0;
+    mockFetch(async () => {
+      calls += 1;
+      return Response.json({});
+    });
+
+    for (const path of ["https://attacker.example/collect", "../v20.0/me"]) {
+      await expect(graph("tok_secret", path, { timeoutMs: 1_000 })).rejects.toThrow();
+    }
+    expect(calls).toBe(0);
+  });
 });
 
 describe("fetchAccounts", () => {
