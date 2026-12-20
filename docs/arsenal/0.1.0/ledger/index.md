@@ -26,4 +26,4 @@
 - Plan 01: The MCP SDK package is `@modelcontextprotocol/sdk` (v1.32.3, with `WebStandardStreamableHTTPServerTransport` at `@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js`) paired with `zod` v4.6.7.
 - Plan 01: `web/src/index.css` defines Tailwind v4 theme tokens (`bg`, `panel`, `ink`, `primary`, `gold`, `ok`, `danger`, `muted`, `rule`, `shield-azure`, `shield-vert`, `shield-purpure`, `shield-tenne`, `shield-sable`) and `web/src/App.tsx` exports `navigate(to: string)`.
 - Plan 09: `src/meta/page-cache.ts` holds the Page cache in module state. Tests that run tools or `list_accounts` call `dropPageCache()` in `afterEach`.
-- Plans 12, 13, 14, 16 and 17: no implementor had a live Meta token, so every R-430 live check of Phase 3 was handed to the phase review.
+- Plans 12, 13, 14, 16 and 17: the R-430 live Meta checks were not run. The owner waived them at the Phase 3 review and will report anything that fails in real use.
