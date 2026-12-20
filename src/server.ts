@@ -1,6 +1,7 @@
 import { statSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import { handleListBusinesses } from "./api/businesses";
+import { handleCreateKey, handleDeleteKey, handleListKeys } from "./api/keys";
 import { handleGetSession, handleSignOut } from "./api/session";
 import { withApi } from "./auth/guard";
 import {
@@ -92,6 +93,21 @@ const server = Bun.serve({
         ? handleListBusinesses()
         : Response.json({ error: "method not allowed" }, { status: 405 }),
     ),
+    "/api/keys": withApi((request) => {
+      if (request.method === "GET") {
+        return handleListKeys();
+      }
+      if (request.method === "POST") {
+        return handleCreateKey(request);
+      }
+      return Response.json({ error: "method not allowed" }, { status: 405 });
+    }),
+    "/api/keys/:id": (request) =>
+      withApi((req) =>
+        req.method === "DELETE"
+          ? handleDeleteKey(request.params.id)
+          : Response.json({ error: "method not allowed" }, { status: 405 }),
+      )(request),
   },
   fetch(request) {
     const { pathname } = new URL(request.url);
