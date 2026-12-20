@@ -13,6 +13,7 @@ import { handleSignInOptions, handleSignInVerify } from "./auth/signin";
 import { startCleanup } from "./cleanup";
 import { EnvError, getEnv } from "./env";
 import { handleMcpRequest } from "./mcp/endpoint";
+import { handleMediaGet } from "./media/serve";
 import { handleUploadPut } from "./media/uploads";
 
 const webDistDir = resolve(import.meta.dir, "../web/dist");
@@ -117,6 +118,10 @@ const server = Bun.serve({
       )(request),
     "/mcp": (request) => handleMcpRequest(request),
     "/upload/:token": { PUT: (request) => handleUploadPut(request, request.params.token) },
+    "/media/:file": {
+      GET: (request) => handleMediaGet(request, request.params.file),
+      HEAD: (request) => handleMediaGet(request, request.params.file),
+    },
   },
   fetch(request) {
     const { pathname } = new URL(request.url);
