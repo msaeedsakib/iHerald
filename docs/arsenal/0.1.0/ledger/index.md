@@ -27,3 +27,7 @@
 - Plan 01: `web/src/index.css` defines Tailwind v4 theme tokens (`bg`, `panel`, `ink`, `primary`, `gold`, `ok`, `danger`, `muted`, `rule`, `shield-azure`, `shield-vert`, `shield-purpure`, `shield-tenne`, `shield-sable`) and `web/src/App.tsx` exports `navigate(to: string)`.
 - Plan 09: `src/meta/page-cache.ts` holds the Page cache in module state. Tests that run tools or `list_accounts` call `dropPageCache()` in `afterEach`.
 - Plans 12, 13, 14, 16 and 17: the R-430 live Meta checks were not run. The owner waived them at the Phase 3 review and will report anything that fails in real use.
+
+## Decided for the user
+1. Plan 02: the owner's passkey is labelled user name `Owner`, display name `iHerald Owner` in the passkey manager. Owner: accepted.
+2. Plan 07: leading and trailing spaces on a business name or pasted token are trimmed before checking and saving, so whitespace only is refused as empty. Owner: accepted.
