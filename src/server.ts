@@ -1,5 +1,10 @@
 import { statSync } from "node:fs";
 import { resolve, sep } from "node:path";
+import {
+  handleRegisterOptions,
+  handleRegisterStatus,
+  handleRegisterVerify,
+} from "./auth/register";
 import { handleSignInOptions, handleSignInVerify } from "./auth/signin";
 import { EnvError, getEnv } from "./env";
 
@@ -61,6 +66,9 @@ const server = Bun.serve({
     "/healthz": () => new Response("ok"),
     "/auth/signin/options": { POST: handleSignInOptions },
     "/auth/signin/verify": { POST: handleSignInVerify },
+    "/auth/register/options": { POST: (request) => handleRegisterOptions(request) },
+    "/auth/register/verify": { POST: (request) => handleRegisterVerify(request) },
+    "/auth/register/:token": { GET: (request) => handleRegisterStatus(request.params.token) },
   },
   fetch(request) {
     const { pathname } = new URL(request.url);
