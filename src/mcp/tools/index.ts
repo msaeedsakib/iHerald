@@ -6,6 +6,7 @@ import { registerFbListPosts } from "./fb-list-posts";
 import { registerFbUpdatePost } from "./fb-update-post";
 import { registerGetInsights } from "./get-insights";
 import { registerIgListMedia } from "./ig-list-media";
+import { registerIgPublish } from "./ig-publish";
 import { registerListAccounts } from "./list-accounts";
 import { registerListComments } from "./list-comments";
 import { registerModerateComment } from "./moderate-comment";
@@ -19,6 +20,7 @@ export function registerTools(server: McpServer): void {
   registerFbDeletePost(server);
   registerGetInsights(server);
   registerIgListMedia(server);
+  registerIgPublish(server);
   registerListComments(server);
   registerReplyComment(server);
   registerModerateComment(server);
