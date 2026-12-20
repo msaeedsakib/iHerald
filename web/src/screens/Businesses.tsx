@@ -3,6 +3,9 @@ import { ApiError, api } from "../api";
 import { Shield } from "../components/Shield";
 import { Banner, Button, Mono } from "../components/ui";
 import { AddBusinessDialog } from "./AddBusinessDialog";
+import { RemoveBusinessDialog } from "./RemoveBusinessDialog";
+import { RenameBusinessDialog } from "./RenameBusinessDialog";
+import { ReplaceTokenDialog } from "./ReplaceTokenDialog";
 
 export type BusinessPage = {
   id: string;
@@ -31,6 +34,9 @@ type LoadState =
 export default function Businesses() {
   const [state, setState] = useState<LoadState>({ kind: "loading" });
   const [addOpen, setAddOpen] = useState(false);
+  const [businessToRename, setBusinessToRename] = useState<BusinessItem | null>(null);
+  const [businessToReplaceToken, setBusinessToReplaceToken] = useState<BusinessItem | null>(null);
+  const [businessToRemove, setBusinessToRemove] = useState<BusinessItem | null>(null);
   const requestIdRef = useRef(0);
 
   const loadBusinesses = useCallback(async () => {
@@ -181,13 +187,25 @@ export default function Businesses() {
                 </div>
 
                 <div className="flex items-start gap-3 text-[12.5px] font-medium">
-                  <button type="button" className="cursor-pointer text-primary hover:underline">
+                  <button
+                    type="button"
+                    onClick={() => setBusinessToRename(business)}
+                    className="cursor-pointer text-primary hover:underline"
+                  >
                     Rename
                   </button>
-                  <button type="button" className="cursor-pointer text-primary hover:underline">
+                  <button
+                    type="button"
+                    onClick={() => setBusinessToReplaceToken(business)}
+                    className="cursor-pointer text-primary hover:underline"
+                  >
                     Replace token
                   </button>
-                  <button type="button" className="cursor-pointer text-danger hover:underline">
+                  <button
+                    type="button"
+                    onClick={() => setBusinessToRemove(business)}
+                    className="cursor-pointer text-danger hover:underline"
+                  >
                     Remove
                   </button>
                 </div>
@@ -201,6 +219,30 @@ export default function Businesses() {
         open={addOpen}
         onClose={() => setAddOpen(false)}
         onSaved={() => {
+          void loadBusinesses();
+        }}
+      />
+
+      <RenameBusinessDialog
+        business={businessToRename}
+        onClose={() => setBusinessToRename(null)}
+        onSaved={() => {
+          void loadBusinesses();
+        }}
+      />
+
+      <ReplaceTokenDialog
+        business={businessToReplaceToken}
+        onClose={() => setBusinessToReplaceToken(null)}
+        onSaved={() => {
+          void loadBusinesses();
+        }}
+      />
+
+      <RemoveBusinessDialog
+        business={businessToRemove}
+        onClose={() => setBusinessToRemove(null)}
+        onRemoved={() => {
           void loadBusinesses();
         }}
       />
