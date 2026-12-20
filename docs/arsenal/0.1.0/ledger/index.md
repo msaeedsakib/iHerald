@@ -11,8 +11,19 @@
 | 06 | Agent keys | merged | 06-agent-keys.md |
 | 07 | Add business | merged | 07-add-business.md |
 | 08 | MCP endpoint and list_accounts | merged | 08-mcp-endpoint-list-accounts.md |
+| 09 | Page resolution and fb_list_posts | merged | 09-page-resolution-fb-list-posts.md |
+| 10 | Uploads | merged | 10-uploads.md |
+| 11 | Media serving and media items | merged | 11-media-serving-items.md |
+| 12 | fb_update_post and fb_delete_post | merged | 12-fb-update-delete-post.md |
+| 13 | ig_list_media and comments | merged | 13-ig-list-media-comments.md |
+| 14 | get_insights | merged | 14-get-insights.md |
+| 15 | Manage businesses | merged | 15-manage-businesses.md |
+| 16 | fb_create_post | merged | 16-fb-create-post.md |
+| 17 | ig_publish | merged | 17-ig-publish.md |
 
 ## For every later plan
 - Plan 01: Timestamp columns in `src/db/schema.ts` store UTC epoch milliseconds as `integer` (`number`). `passkeys.publicKey` uses `blob(..., { mode: "buffer" })` (`Buffer`).
 - Plan 01: The MCP SDK package is `@modelcontextprotocol/sdk` (v1.32.3, with `WebStandardStreamableHTTPServerTransport` at `@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js`) paired with `zod` v4.6.7.
 - Plan 01: `web/src/index.css` defines Tailwind v4 theme tokens (`bg`, `panel`, `ink`, `primary`, `gold`, `ok`, `danger`, `muted`, `rule`, `shield-azure`, `shield-vert`, `shield-purpure`, `shield-tenne`, `shield-sable`) and `web/src/App.tsx` exports `navigate(to: string)`.
+- Plan 09: `src/meta/page-cache.ts` holds the Page cache in module state. Tests that run tools or `list_accounts` call `dropPageCache()` in `afterEach`.
+- Plans 12, 13, 14, 16 and 17: no implementor had a live Meta token, so every R-430 live check of Phase 3 was handed to the phase review.
