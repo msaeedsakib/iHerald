@@ -12,6 +12,7 @@ import {
 import { handleSignInOptions, handleSignInVerify } from "./auth/signin";
 import { startCleanup } from "./cleanup";
 import { EnvError, getEnv } from "./env";
+import { handleMcpRequest } from "./mcp/endpoint";
 
 const webDistDir = resolve(import.meta.dir, "../web/dist");
 const indexHtmlPath = resolve(webDistDir, "index.html");
@@ -112,6 +113,7 @@ const server = Bun.serve({
           ? handleDeleteKey(request.params.id)
           : Response.json({ error: "method not allowed" }, { status: 405 }),
       )(request),
+    "/mcp": (request) => handleMcpRequest(request),
   },
   fetch(request) {
     const { pathname } = new URL(request.url);
