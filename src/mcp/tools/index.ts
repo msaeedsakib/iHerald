@@ -1,5 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerCreateUpload } from "./create-upload";
+import { registerFbCreatePost } from "./fb-create-post";
 import { registerFbDeletePost } from "./fb-delete-post";
 import { registerFbListPosts } from "./fb-list-posts";
 import { registerFbUpdatePost } from "./fb-update-post";
@@ -21,4 +22,5 @@ export function registerTools(server: McpServer): void {
   registerListComments(server);
   registerReplyComment(server);
   registerModerateComment(server);
+  registerFbCreatePost(server);
 }
