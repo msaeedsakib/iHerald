@@ -4,7 +4,11 @@ import { registerFbDeletePost } from "./fb-delete-post";
 import { registerFbListPosts } from "./fb-list-posts";
 import { registerFbUpdatePost } from "./fb-update-post";
 import { registerGetInsights } from "./get-insights";
+import { registerIgListMedia } from "./ig-list-media";
 import { registerListAccounts } from "./list-accounts";
+import { registerListComments } from "./list-comments";
+import { registerModerateComment } from "./moderate-comment";
+import { registerReplyComment } from "./reply-comment";
 
 export function registerTools(server: McpServer): void {
   registerListAccounts(server);
@@ -13,4 +17,8 @@ export function registerTools(server: McpServer): void {
   registerFbUpdatePost(server);
   registerFbDeletePost(server);
   registerGetInsights(server);
+  registerIgListMedia(server);
+  registerListComments(server);
+  registerReplyComment(server);
+  registerModerateComment(server);
 }
