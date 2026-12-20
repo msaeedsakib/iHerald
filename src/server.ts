@@ -1,6 +1,12 @@
 import { statSync } from "node:fs";
 import { resolve, sep } from "node:path";
-import { handleCreateBusiness, handleListBusinesses } from "./api/businesses";
+import {
+  handleCreateBusiness,
+  handleDeleteBusiness,
+  handleListBusinesses,
+  handleRenameBusiness,
+  handleReplaceBusinessToken,
+} from "./api/businesses";
 import { handleCreateKey, handleDeleteKey, handleListKeys } from "./api/keys";
 import { handleGetSession, handleSignOut } from "./api/session";
 import { withApi } from "./auth/guard";
@@ -101,6 +107,22 @@ const server = Bun.serve({
       }
       return Response.json({ error: "method not allowed" }, { status: 405 });
     }),
+    "/api/businesses/:id": (request) =>
+      withApi((req) => {
+        if (req.method === "PATCH") {
+          return handleRenameBusiness(req, request.params.id);
+        }
+        if (req.method === "DELETE") {
+          return handleDeleteBusiness(request.params.id);
+        }
+        return Response.json({ error: "method not allowed" }, { status: 405 });
+      })(request),
+    "/api/businesses/:id/token": (request) =>
+      withApi((req) =>
+        req.method === "PUT"
+          ? handleReplaceBusinessToken(req, request.params.id)
+          : Response.json({ error: "method not allowed" }, { status: 405 }),
+      )(request),
     "/api/keys": withApi((request) => {
       if (request.method === "GET") {
         return handleListKeys();

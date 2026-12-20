@@ -6,12 +6,20 @@ import { db } from "../db/client";
 import { businesses } from "../db/schema";
 import { sha256Hex } from "../lib/crypto";
 import { decryptToken, encryptToken } from "../lib/token-crypto";
-import { handleCreateBusiness, handleListBusinesses } from "./businesses";
+import { cacheGeneration, dropPageCache, resolvePage } from "../meta/page-cache";
+import {
+  handleCreateBusiness,
+  handleDeleteBusiness,
+  handleListBusinesses,
+  handleRenameBusiness,
+  handleReplaceBusinessToken,
+} from "./businesses";
 
 const originalFetch = globalThis.fetch;
 
 afterEach(() => {
   globalThis.fetch = originalFetch;
+  dropPageCache();
   db.delete(businesses).run();
 });
 
@@ -399,5 +407,358 @@ describe("POST /api/businesses", () => {
     const eighth = db.select().from(businesses).where(eq(businesses.id, 8)).get();
     expect(eighth?.shieldColour).toBe("#6B3F8F");
     expect(eighth?.shieldColour).not.toBe(seventh?.shieldColour);
+  });
+});
+
+describe("PATCH /api/businesses/:id", () => {
+  function patchBusiness(sessionToken: string, id: number, payload: unknown): Promise<Response> {
+    const handler = withApi((request) => handleRenameBusiness(request, String(id)));
+    return handler(
+      new Request(`https://iherald.test/api/businesses/${id}`, {
+        method: "PATCH",
+        headers: {
+          cookie: `${SESSION_COOKIE}=${sessionToken}`,
+          origin: "https://iherald.test",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      }),
+    );
+  }
+
+  test("renaming to a new 60-character name keeps shieldColour, tokenCiphertext and createdAt, while an empty name, a 61-character name and another business's name in different case are refused, and the business's own name in different case is accepted", async () => {
+    const { token: sessionToken } = createSession();
+    const tokenA = "EAAirixsoftToken_1111";
+    const tokenB = "EAAemiritripsToken_2222";
+    const ciphertextA = encryptToken(tokenA);
+    const createdAtA = 1_700_000_000_000;
+
+    const irixsoft = db
+      .insert(businesses)
+      .values({
+        name: "Irixsoft",
+        tokenCiphertext: ciphertextA,
+        tokenHash: sha256Hex(tokenA),
+        tokenEnding: "1111",
+        shieldColour: "#2F7D55",
+        createdAt: createdAtA,
+      })
+      .returning()
+      .get();
+
+    db.insert(businesses)
+      .values({
+        name: "Emiritrips",
+        tokenCiphertext: encryptToken(tokenB),
+        tokenHash: sha256Hex(tokenB),
+        tokenEnding: "2222",
+        shieldColour: "#6B3F8F",
+        createdAt: createdAtA + 1_000,
+      })
+      .run();
+
+    const sixtyChars = "N".repeat(60);
+    const okRes = await patchBusiness(sessionToken, irixsoft.id, { name: sixtyChars });
+    expect(okRes.status).toBe(200);
+    expect(await okRes.json()).toEqual({ id: irixsoft.id, name: sixtyChars });
+
+    const afterRename = db.select().from(businesses).where(eq(businesses.id, irixsoft.id)).get();
+    expect(afterRename?.name).toBe(sixtyChars);
+    expect(afterRename?.shieldColour).toBe("#2F7D55");
+    expect(afterRename?.tokenCiphertext).toBe(ciphertextA);
+    expect(afterRename?.createdAt).toBe(createdAtA);
+
+    const emptyRes = await patchBusiness(sessionToken, irixsoft.id, { name: "" });
+    expect(emptyRes.status).toBe(400);
+    expect(await emptyRes.json()).toEqual({ error: "invalid_name" });
+
+    const tooLongRes = await patchBusiness(sessionToken, irixsoft.id, { name: "x".repeat(61) });
+    expect(tooLongRes.status).toBe(400);
+    expect(await tooLongRes.json()).toEqual({ error: "invalid_name" });
+
+    const duplicateOtherRes = await patchBusiness(sessionToken, irixsoft.id, {
+      name: "EMIRITRIPS",
+    });
+    expect(duplicateOtherRes.status).toBe(400);
+    expect(await duplicateOtherRes.json()).toEqual({ error: "duplicate_name" });
+
+    const unchanged = db.select().from(businesses).where(eq(businesses.id, irixsoft.id)).get();
+    expect(unchanged?.name).toBe(sixtyChars);
+
+    const ownCaseRes = await patchBusiness(sessionToken, irixsoft.id, {
+      name: "n".repeat(60),
+    });
+    expect(ownCaseRes.status).toBe(200);
+    expect(await ownCaseRes.json()).toEqual({ id: irixsoft.id, name: "n".repeat(60) });
+
+    const afterOwnCase = db.select().from(businesses).where(eq(businesses.id, irixsoft.id)).get();
+    expect(afterOwnCase?.name).toBe("n".repeat(60));
+    expect(afterOwnCase?.shieldColour).toBe("#2F7D55");
+    expect(afterOwnCase?.tokenCiphertext).toBe(ciphertextA);
+    expect(afterOwnCase?.createdAt).toBe(createdAtA);
+  });
+});
+
+describe("PUT /api/businesses/:id/token", () => {
+  function putToken(sessionToken: string, id: number, payload: unknown): Promise<Response> {
+    const handler = withApi((request) => handleReplaceBusinessToken(request, String(id)));
+    return handler(
+      new Request(`https://iherald.test/api/businesses/${id}/token`, {
+        method: "PUT",
+        headers: {
+          cookie: `${SESSION_COOKIE}=${sessionToken}`,
+          origin: "https://iherald.test",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      }),
+    );
+  }
+
+  test("replacing with the business's own current token is accepted and saved, and a successful replace changes tokenEnding and calls dropPageCache", async () => {
+    const { token: sessionToken } = createSession();
+    const originalToken = "EAAoriginalToken_a91F";
+    const replacementToken = "EAAreplacementToken_z88K";
+
+    const inserted = db
+      .insert(businesses)
+      .values({
+        name: "Irixsoft",
+        tokenCiphertext: encryptToken(originalToken),
+        tokenHash: sha256Hex(originalToken),
+        tokenEnding: "a91F",
+        shieldColour: "#2A4B9B",
+        createdAt: 1_000,
+      })
+      .returning()
+      .get();
+
+    let metaCalls = 0;
+    mockFetch((input) => {
+      metaCalls += 1;
+      const url = new URL(typeof input === "string" ? input : input.toString());
+      const token = url.searchParams.get("access_token");
+      if (token === originalToken) {
+        return Promise.resolve(
+          Response.json({
+            data: [{ id: "page_1", name: "Irixsoft", access_token: "EAAPageToken_old" }],
+          }),
+        );
+      }
+      return Promise.resolve(Response.json({ data: [] }));
+    });
+
+    const cached = await resolvePage("page_1");
+    expect(cached.pageToken).toBe("EAAPageToken_old");
+    expect(metaCalls).toBe(1);
+
+    const genBeforeSame = cacheGeneration();
+    const sameRes = await putToken(sessionToken, inserted.id, { token: originalToken });
+    expect(sameRes.status).toBe(200);
+    expect(await sameRes.json()).toEqual({ id: inserted.id, token_ending: "a91F" });
+    expect(metaCalls).toBe(2);
+    expect(cacheGeneration()).toBeGreaterThan(genBeforeSame);
+
+    const cachedAgain = await resolvePage("page_1");
+    expect(cachedAgain.pageToken).toBe("EAAPageToken_old");
+    expect(metaCalls).toBe(3);
+
+    const genBeforeNew = cacheGeneration();
+    const newRes = await putToken(sessionToken, inserted.id, { token: replacementToken });
+    expect(newRes.status).toBe(200);
+    expect(await newRes.json()).toEqual({ id: inserted.id, token_ending: "z88K" });
+    expect(metaCalls).toBe(4);
+    expect(cacheGeneration()).toBeGreaterThan(genBeforeNew);
+
+    const updated = db.select().from(businesses).where(eq(businesses.id, inserted.id)).get();
+    expect(updated?.tokenEnding).toBe("z88K");
+    expect(updated?.tokenHash).toBe(sha256Hex(replacementToken));
+    expect(decryptToken(updated!.tokenCiphertext)).toBe(replacementToken);
+
+    await expect(resolvePage("page_1")).rejects.toThrow("No business reaches page_1");
+    expect(metaCalls).toBe(5);
+  });
+
+  test("a token saved on another business is refused with duplicate_token and that business's name, with no Meta call and the old token kept", async () => {
+    const { token: sessionToken } = createSession();
+    const tokenA = "EAAirixsoftToken_1111";
+    const tokenB = "EAAemiritripsToken_2222";
+    const ciphertextB = encryptToken(tokenB);
+
+    db.insert(businesses)
+      .values({
+        name: "Irixsoft",
+        tokenCiphertext: encryptToken(tokenA),
+        tokenHash: sha256Hex(tokenA),
+        tokenEnding: "1111",
+        shieldColour: "#2A4B9B",
+        createdAt: 1_000,
+      })
+      .run();
+
+    const emiritrips = db
+      .insert(businesses)
+      .values({
+        name: "Emiritrips",
+        tokenCiphertext: ciphertextB,
+        tokenHash: sha256Hex(tokenB),
+        tokenEnding: "2222",
+        shieldColour: "#2F7D55",
+        createdAt: 2_000,
+      })
+      .returning()
+      .get();
+
+    let metaCalls = 0;
+    mockFetch(() => {
+      metaCalls += 1;
+      return Promise.resolve(Response.json({ data: [] }));
+    });
+
+    const genBefore = cacheGeneration();
+    const res = await putToken(sessionToken, emiritrips.id, { token: tokenA });
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: "duplicate_token", name: "Irixsoft" });
+    expect(metaCalls).toBe(0);
+    expect(cacheGeneration()).toBe(genBefore);
+
+    const unchanged = db.select().from(businesses).where(eq(businesses.id, emiritrips.id)).get();
+    expect(unchanged?.tokenCiphertext).toBe(ciphertextB);
+    expect(unchanged?.tokenHash).toBe(sha256Hex(tokenB));
+    expect(unchanged?.tokenEnding).toBe("2222");
+  });
+
+  test("when Meta rejects or does not answer, the old ciphertext, hash and ending stay unchanged", async () => {
+    const { token: sessionToken } = createSession();
+    const originalToken = "EAAkeepMeToken_a91F";
+    const originalCiphertext = encryptToken(originalToken);
+    const originalHash = sha256Hex(originalToken);
+
+    const inserted = db
+      .insert(businesses)
+      .values({
+        name: "Irixsoft",
+        tokenCiphertext: originalCiphertext,
+        tokenHash: originalHash,
+        tokenEnding: "a91F",
+        shieldColour: "#2A4B9B",
+        createdAt: 1_000,
+      })
+      .returning()
+      .get();
+
+    let metaCalls = 0;
+    mockFetch(() => {
+      metaCalls += 1;
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({
+            error: {
+              message: "(#190) Invalid OAuth access token",
+              code: 190,
+            },
+          }),
+          { status: 400, headers: { "Content-Type": "application/json" } },
+        ),
+      );
+    });
+
+    const emptyRes = await putToken(sessionToken, inserted.id, { token: "" });
+    expect(emptyRes.status).toBe(400);
+    expect(await emptyRes.json()).toEqual({ error: "empty_token" });
+    expect(metaCalls).toBe(0);
+
+    const genBefore = cacheGeneration();
+    const rejectedRes = await putToken(sessionToken, inserted.id, { token: "EAAbadToken_0000" });
+    expect(rejectedRes.status).toBe(422);
+    expect(await rejectedRes.json()).toEqual({
+      error: "meta_rejected",
+      message: "(#190) Invalid OAuth access token",
+    });
+    expect(cacheGeneration()).toBe(genBefore);
+
+    const afterReject = db.select().from(businesses).where(eq(businesses.id, inserted.id)).get();
+    expect(afterReject?.tokenCiphertext).toBe(originalCiphertext);
+    expect(afterReject?.tokenHash).toBe(originalHash);
+    expect(afterReject?.tokenEnding).toBe("a91F");
+
+    mockFetch(() => Promise.reject(new TypeError("fetch failed")));
+
+    const unreachableRes = await putToken(sessionToken, inserted.id, {
+      token: "EAAofflineToken_9999",
+    });
+    expect(unreachableRes.status).toBe(502);
+    expect(await unreachableRes.json()).toEqual({ error: "unreachable" });
+    expect(cacheGeneration()).toBe(genBefore);
+
+    const afterUnreachable = db
+      .select()
+      .from(businesses)
+      .where(eq(businesses.id, inserted.id))
+      .get();
+    expect(afterUnreachable?.tokenCiphertext).toBe(originalCiphertext);
+    expect(afterUnreachable?.tokenHash).toBe(originalHash);
+    expect(afterUnreachable?.tokenEnding).toBe("a91F");
+  });
+});
+
+describe("DELETE /api/businesses/:id", () => {
+  function deleteBusiness(sessionToken: string, id: number): Promise<Response> {
+    const handler = withApi(() => handleDeleteBusiness(String(id)));
+    return handler(
+      new Request(`https://iherald.test/api/businesses/${id}`, {
+        method: "DELETE",
+        headers: {
+          cookie: `${SESSION_COOKIE}=${sessionToken}`,
+          origin: "https://iherald.test",
+          "content-type": "application/json",
+        },
+        body: "{}",
+      }),
+    );
+  }
+
+  test("removing a business deletes its row and calls dropPageCache, and makes no Meta call", async () => {
+    const { token: sessionToken } = createSession();
+    const token = "EAAremovableToken_3333";
+
+    const inserted = db
+      .insert(businesses)
+      .values({
+        name: "Irixsoft",
+        tokenCiphertext: encryptToken(token),
+        tokenHash: sha256Hex(token),
+        tokenEnding: "3333",
+        shieldColour: "#2A4B9B",
+        createdAt: 1_000,
+      })
+      .returning()
+      .get();
+
+    let metaCalls = 0;
+    mockFetch(() => {
+      metaCalls += 1;
+      return Promise.resolve(
+        Response.json({
+          data: [{ id: "page_1", name: "Irixsoft", access_token: "EAAPageToken_1" }],
+        }),
+      );
+    });
+
+    const cached = await resolvePage("page_1");
+    expect(cached.pageToken).toBe("EAAPageToken_1");
+    expect(metaCalls).toBe(1);
+
+    const genBefore = cacheGeneration();
+    const res = await deleteBusiness(sessionToken, inserted.id);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true });
+
+    expect(metaCalls).toBe(1);
+    expect(cacheGeneration()).toBeGreaterThan(genBefore);
+    expect(db.select().from(businesses).where(eq(businesses.id, inserted.id)).get()).toBeUndefined();
+
+    await expect(resolvePage("page_1")).rejects.toThrow("No business reaches page_1");
+    expect(metaCalls).toBe(1);
   });
 });
