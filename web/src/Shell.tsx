@@ -69,14 +69,7 @@ export function Shell({ active, children }: ShellProps) {
         aria-label="Primary"
         className="sticky top-3.5 flex w-16 flex-col items-center gap-2 self-start rounded-[32px] bg-ink py-3 shadow-[0_6px_18px_rgba(28,31,38,0.18)]"
       >
-        <svg
-          className="mt-1 mb-2.5 h-[27px] w-[22px] text-gold"
-          viewBox="0 0 24 29"
-          role="img"
-          aria-label="iHerald"
-        >
-          <path d="M1 1 H23 V12 C23 20 17 25 12 27.5 C7 25 1 20 1 12 Z" fill="currentColor" />
-        </svg>
+        <img src="/iherald.svg" alt="iHerald" className="mt-0.5 mb-2.5 h-9 w-9" />
 
         <button
           type="button"

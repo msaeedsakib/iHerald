@@ -6,6 +6,7 @@ const apiTarget = `http://127.0.0.1:${process.env.PORT || "4000"}`;
 
 export default defineConfig({
   root: import.meta.dirname,
+  publicDir: "../assets",
   plugins: [react(), tailwindcss()],
   build: {
     outDir: "dist",
