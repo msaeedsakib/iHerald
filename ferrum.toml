@@ -1,0 +1,16 @@
+runtime = "bun"
+install = "bun install --frozen-lockfile"
+build = "bun run build"
+migrate = "bun run db:migrate"
+upload_limit = "300M"
+
+[processes.web]
+start = "bun run start"
+health = "/healthz"
+
+[env]
+required = ["PUBLIC_URL", "TOKEN_KEY"]
+
+[env.STATE_DIR]
+about = "SQLite database and uploaded media files"
+default = "{{shared}}/state"

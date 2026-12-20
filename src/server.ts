@@ -1,0 +1,94 @@
+import { statSync } from "node:fs";
+import { resolve, sep } from "node:path";
+import { EnvError, getEnv } from "./env";
+
+const webDistDir = resolve(import.meta.dir, "../web/dist");
+const indexHtmlPath = resolve(webDistDir, "index.html");
+
+function isPrefixMatch(pathname: string, prefix: string): boolean {
+  return pathname === prefix || pathname.startsWith(`${prefix}/`);
+}
+
+function serveStaticOrSpa(pathname: string): Response {
+  let decodedPath: string;
+  try {
+    decodedPath = decodeURIComponent(pathname);
+  } catch {
+    return new Response("Bad Request", { status: 400 });
+  }
+
+  const relativePath = decodedPath.replace(/^\/+/, "");
+  if (relativePath) {
+    const candidate = resolve(webDistDir, relativePath);
+    if (candidate.startsWith(`${webDistDir}${sep}`)) {
+      try {
+        if (statSync(candidate).isFile()) {
+          return new Response(Bun.file(candidate));
+        }
+      } catch {
+      }
+    }
+  }
+
+  try {
+    if (statSync(indexHtmlPath).isFile()) {
+      return new Response(Bun.file(indexHtmlPath), {
+        headers: { "Content-Type": "text/html; charset=utf-8" },
+      });
+    }
+  } catch {
+  }
+
+  return new Response("Dashboard build not found", { status: 404 });
+}
+
+let env: ReturnType<typeof getEnv>;
+try {
+  env = getEnv();
+} catch (error) {
+  if (error instanceof EnvError) {
+    console.error(error.message);
+    process.exit(1);
+  }
+  throw error;
+}
+
+const server = Bun.serve({
+  hostname: env.host,
+  port: env.port,
+  routes: {
+    "/healthz": () => new Response("ok"),
+  },
+  fetch(request) {
+    const { pathname } = new URL(request.url);
+
+    if (isPrefixMatch(pathname, "/api")) {
+      return Response.json({ error: "not found" }, { status: 404 });
+    }
+
+    if (
+      isPrefixMatch(pathname, "/auth") ||
+      isPrefixMatch(pathname, "/mcp") ||
+      isPrefixMatch(pathname, "/upload") ||
+      isPrefixMatch(pathname, "/media")
+    ) {
+      return new Response("Not Found", { status: 404 });
+    }
+
+    if (request.method === "GET" || request.method === "HEAD") {
+      return serveStaticOrSpa(pathname);
+    }
+
+    return new Response("Not Found", { status: 404 });
+  },
+});
+
+function shutdown(): void {
+  server.stop();
+  process.exit(0);
+}
+
+process.on("SIGTERM", shutdown);
+process.on("SIGINT", shutdown);
+
+console.log(`iHerald listening on http://${server.hostname}:${server.port}`);
