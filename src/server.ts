@@ -1,11 +1,14 @@
 import { statSync } from "node:fs";
 import { resolve, sep } from "node:path";
+import { handleGetSession, handleSignOut } from "./api/session";
+import { withApi } from "./auth/guard";
 import {
   handleRegisterOptions,
   handleRegisterStatus,
   handleRegisterVerify,
 } from "./auth/register";
 import { handleSignInOptions, handleSignInVerify } from "./auth/signin";
+import { startCleanup } from "./cleanup";
 import { EnvError, getEnv } from "./env";
 
 const webDistDir = resolve(import.meta.dir, "../web/dist");
@@ -59,6 +62,10 @@ try {
   throw error;
 }
 
+startCleanup();
+
+const apiNotFound = withApi(() => Response.json({ error: "not found" }, { status: 404 }));
+
 const server = Bun.serve({
   hostname: env.host,
   port: env.port,
@@ -69,12 +76,22 @@ const server = Bun.serve({
     "/auth/register/options": { POST: (request) => handleRegisterOptions(request) },
     "/auth/register/verify": { POST: (request) => handleRegisterVerify(request) },
     "/auth/register/:token": { GET: (request) => handleRegisterStatus(request.params.token) },
+    "/api/session": withApi((request) =>
+      request.method === "GET"
+        ? handleGetSession()
+        : Response.json({ error: "method not allowed" }, { status: 405 }),
+    ),
+    "/api/session/sign-out": withApi((request) =>
+      request.method === "POST"
+        ? handleSignOut(request)
+        : Response.json({ error: "method not allowed" }, { status: 405 }),
+    ),
   },
   fetch(request) {
     const { pathname } = new URL(request.url);
 
     if (isPrefixMatch(pathname, "/api")) {
-      return Response.json({ error: "not found" }, { status: 404 });
+      return apiNotFound(request);
     }
 
     if (
