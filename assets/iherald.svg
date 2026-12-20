@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="iHerald Broadcast">
+  <rect width="128" height="128" rx="30" fill="#2a4b9b"/>
+  <g fill="#ffffff">
+    <circle cx="49" cy="38" r="14"/>
+    <path d="M29 63 61 59V86Q61 96 77 89L81 96C75 102 66 106 56 106Q37 106 37 90V76Q37 71 29 71Z"/>
+    <path fill="#c99a1e" d="M69 26 87 11Q94 16 98 23L73 33ZM75 40 104 37Q106 45 103 53L74 48ZM71 55 94 66Q90 73 83 77L66 61Z"/>
+  </g>
+</svg>

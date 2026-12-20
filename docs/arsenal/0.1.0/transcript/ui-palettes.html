@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>iHerald — palette options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  .opt-title { font-family: var(--font-sans); font-weight: 600; font-size: 15px; margin: 30px 0 2px; color: var(--foreground); }
+  .opt-title:first-of-type { margin-top: 0; }
+  .opt-sub { font-family: var(--font-sans); color: var(--muted-foreground); font-size: 13px; margin: 0 0 10px; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; font-family: "IBM Plex Mono", monospace; font-size: 11.5px; color: var(--muted-foreground); }
+  .sw { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px 3px 3px; border: 1px solid var(--border); border-radius: 999px; }
+  .sw i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); }
+
+  .app {
+    font-family: "Schibsted Grotesk", system-ui, sans-serif;
+    font-size: 13.5px; line-height: 1.45;
+    background: var(--bg); color: var(--text);
+    border-radius: var(--radius);
+    display: grid; grid-template-columns: 64px 1fr; gap: 14px;
+    padding: 14px; min-height: 360px;
+  }
+  .app * { box-sizing: border-box; }
+  .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px; }
+
+  .pill {
+    background: var(--pill); border-radius: 32px; padding: 12px 0;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    align-self: start; position: sticky; top: 14px;
+    box-shadow: var(--pill-shadow);
+  }
+  .pill .logo { width: 22px; height: 27px; margin: 4px 0 10px; }
+  .nav { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: var(--pill-icon); }
+  .nav svg { width: 19px; height: 19px; }
+  .nav.on { background: var(--pill-on); color: var(--pill-on-icon); }
+  .pill .spacer { height: 70px; }
+
+  .main { min-width: 0; }
+  .head { display: flex; align-items: center; justify-content: space-between; margin: 6px 4px 12px; }
+  .head h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+  .btn { border: 0; border-radius: 999px; padding: 8px 15px; font: inherit; font-weight: 600; background: var(--primary); color: var(--on-primary); }
+
+  .list { background: var(--panel); border: 1px solid var(--rule); border-radius: 14px; }
+  .biz { display: grid; grid-template-columns: 30px 1fr auto; gap: 12px; padding: 14px 16px; border-top: 1px solid var(--rule); }
+  .biz:first-child { border-top: 0; }
+  .crest { width: 26px; height: 32px; position: relative; }
+  .crest svg { width: 100%; height: 100%; }
+  .crest span { position: absolute; inset: 0 0 5px; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 12.5px; }
+  .name { font-weight: 600; font-size: 14.5px; }
+  .status { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-weight: 400; font-size: 12.5px; margin-left: 8px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+  .dot.bad { background: var(--bad); }
+  .pages { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 3px; }
+  .pages span { color: var(--muted); margin-left: 8px; }
+  .acts { display: flex; gap: 12px; font-size: 12.5px; }
+  .acts b { font-weight: 500; color: var(--link); }
+  .acts b.danger { color: var(--bad); }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <path id="shield" d="M1 1 H23 V12 C23 20 17 25 12 27.5 C7 25 1 20 1 12 Z"/>
+    <g id="i-biz" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V8l8-4 8 4v12"/><path d="M9 20v-6h6v6"/></g>
+    <g id="i-key" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/></g>
+    <g id="i-out" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h5v16h-5"/><path d="M10 8l-4 4 4 4M6 12h10"/></g>
+  </defs>
+</svg>
+
+<template id="tpl">
+  <div class="pill">
+    <svg class="logo" viewBox="0 0 24 29"><use href="#shield" fill="var(--mark)"/></svg>
+    <div class="nav on" title="Businesses"><svg viewBox="0 0 24 24"><use href="#i-biz"/></svg></div>
+    <div class="nav" title="Agent keys"><svg viewBox="0 0 24 24"><use href="#i-key"/></svg></div>
+    <div class="spacer"></div>
+    <div class="nav" title="Sign out"><svg viewBox="0 0 24 24"><use href="#i-out"/></svg></div>
+  </div>
+  <div class="main">
+    <div class="head"><h2>Businesses</h2><button class="btn">Add business</button></div>
+    <div class="list">
+      <div class="biz">
+        <div class="crest"><svg viewBox="0 0 24 29"><use href="#shield" fill="var(--c1)"/></svg><span>I</span></div>
+        <div>
+          <div class="name">Irixsoft <span class="status"><i class="dot"></i>Token works · ends <span class="mono">a91F</span></span></div>
+          <ul class="pages"><li>Irixsoft<span>Instagram @irixsoft</span></li><li>KampusOne<span>No Instagram linked</span></li></ul>
+        </div>
+        <div class="acts"><b>Replace token</b><b class="danger">Remove</b></div>
+      </div>
+      <div class="biz">
+        <div class="crest"><svg viewBox="0 0 24 29"><use href="#shield" fill="var(--c2)"/></svg><span>E</span></div>
+        <div>
+          <div class="name">Emiritrips <span class="status"><i class="dot bad"></i>Meta rejected the token on 18 Dec</span></div>
+          <ul class="pages"><li>Emiritrips<span>Instagram @emiritrips</span></li></ul>
+        </div>
+        <div class="acts"><b>Replace token</b><b class="danger">Remove</b></div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<p class="opt-title">A · Heraldic</p>
+<p class="opt-sub">Cool light grey, azure blue for actions, gold only on the logo shield. Calm, bright, office-hours.</p>
+<div class="swatches">
+  <span class="sw"><i style="background:#EEF0F3"></i>#EEF0F3 bg</span>
+  <span class="sw"><i style="background:#1C1F26"></i>#1C1F26 pill / text</span>
+  <span class="sw"><i style="background:#2A4B9B"></i>#2A4B9B primary</span>
+  <span class="sw"><i style="background:#C99A1E"></i>#C99A1E mark</span>
+  <span class="sw"><i style="background:#2F7D55"></i>#2F7D55 ok</span>
+  <span class="sw"><i style="background:#B3322F"></i>#B3322F error</span>
+</div>
+<div class="app" style="--bg:#EEF0F3;--panel:#FFFFFF;--text:#1C1F26;--muted:#5B6271;--rule:#DADEE5;--pill:#1C1F26;--pill-shadow:0 6px 18px rgba(28,31,38,.18);--pill-icon:#9AA1AE;--pill-on:#2A4B9B;--pill-on-icon:#FFFFFF;--primary:#2A4B9B;--on-primary:#fff;--link:#2A4B9B;--mark:#C99A1E;--ok:#2F7D55;--bad:#B3322F;--c1:#2A4B9B;--c2:#2F7D55"></div>
+
+<p class="opt-title">B · Night watch</p>
+<p class="opt-sub">Dark slate-blue throughout, soft gold for actions. Easy on the eyes late at night, feels like a control room.</p>
+<div class="swatches">
+  <span class="sw"><i style="background:#141A24"></i>#141A24 bg</span>
+  <span class="sw"><i style="background:#1D2533"></i>#1D2533 panel</span>
+  <span class="sw"><i style="background:#E4E8EF"></i>#E4E8EF text</span>
+  <span class="sw"><i style="background:#E2B65C"></i>#E2B65C primary</span>
+  <span class="sw"><i style="background:#5DB38A"></i>#5DB38A ok</span>
+  <span class="sw"><i style="background:#E0736B"></i>#E0736B error</span>
+</div>
+<div class="app" style="--bg:#141A24;--panel:#1D2533;--text:#E4E8EF;--muted:#8E98AA;--rule:#2A3445;--pill:#232C3C;--pill-shadow:0 6px 18px rgba(0,0,0,.35);--pill-icon:#8E98AA;--pill-on:#E2B65C;--pill-on-icon:#141A24;--primary:#E2B65C;--on-primary:#141A24;--link:#E2B65C;--mark:#E2B65C;--ok:#5DB38A;--bad:#E0736B;--c1:#4F74C9;--c2:#3E9A72"></div>
+
+<p class="opt-title">C · Vert</p>
+<p class="opt-sub">Near-white with a faint green cast, deep forest green for the pill and actions, plum shields. Quiet and a bit unusual.</p>
+<div class="swatches">
+  <span class="sw"><i style="background:#F3F6F4"></i>#F3F6F4 bg</span>
+  <span class="sw"><i style="background:#173F31"></i>#173F31 pill</span>
+  <span class="sw"><i style="background:#1F6B4F"></i>#1F6B4F primary</span>
+  <span class="sw"><i style="background:#17201C"></i>#17201C text</span>
+  <span class="sw"><i style="background:#D9B44A"></i>#D9B44A mark</span>
+  <span class="sw"><i style="background:#B3322F"></i>#B3322F error</span>
+</div>
+<div class="app" style="--bg:#F3F6F4;--panel:#FFFFFF;--text:#17201C;--muted:#5A6762;--rule:#DCE3DF;--pill:#173F31;--pill-shadow:0 6px 18px rgba(23,63,49,.22);--pill-icon:#93B3A6;--pill-on:#F3F6F4;--pill-on-icon:#173F31;--primary:#1F6B4F;--on-primary:#fff;--link:#1F6B4F;--mark:#D9B44A;--ok:#1F6B4F;--bad:#B3322F;--c1:#6B3F8F;--c2:#1F6B4F"></div>
+
+<script>
+  const tpl = document.getElementById('tpl');
+  document.querySelectorAll('.app').forEach(a => a.appendChild(tpl.content.cloneNode(true)));
+</script>
+</body>
+</html>

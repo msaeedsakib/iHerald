@@ -1,0 +1,37 @@
+# Plan 01: Foundation
+
+- **Requirements:**
+  - R-010 — `passkeys` table defined in `src/db/schema.ts` and `drizzle/0000_lyrical_the_santerians.sql` (`credential_id` PK, `public_key` blob, `sign_count >= 0`, nullable JSON `transports`, `created_at` UTC ms); created by `bun run db:migrate`.
+  - R-011 — `passkey_links` table (`token_hash` PK, `created_at`, `expires_at`, nullable `used_at`) created by `bun run db:migrate`.
+  - R-012 — `sessions` table and `createSession` verified by passing test `createSession > stores a 30-day expiry in UTC and only the SHA-256 hash of the token` in `src/auth/session.test.ts` (2026-12-20T19:45:00Z -> 2027-01-19T19:45:00Z, SHA-256 hash only).
+  - R-013 — `businesses` table (`id` `PRIMARY KEY AUTOINCREMENT`, `name` with `businesses_name_nocase_unique` on `lower("name")`, `token_ciphertext`, unique `token_hash`, `token_ending`, `shield_colour` CHECK for the 5 Heraldic shield colours, `created_at`) verified by `bun run db:migrate` and SQLite insert/delete check (case-insensitive duplicate rejected; next id after deleting id 1 is 2).
+  - R-014 — `access_keys` table (`id` `PRIMARY KEY AUTOINCREMENT`, non-unique `name`, unique `key_hash`, `created_at`, nullable `last_used_at`) created by `bun run db:migrate`.
+  - R-015 — `uploads` table (`media_id` PK, unique `upload_token_hash`, `file_name`, `type` and `extension` CHECK constraints, `link_expires_at`, nullable `size` checked 1..314572800, nullable `received_at`, `has_jpeg_copy` boolean default false, `created_at`) created by `bun run db:migrate`.
+  - R-016 — All 6 tables have 0 foreign keys (`drizzle-kit generate` output: `0 fks` for all 6 tables).
+  - R-017 — Unique constraints present on `passkeys.credential_id`, `businesses` `lower("name")`, `businesses.token_hash`, `passkey_links.token_hash`, `sessions.token_hash`, `access_keys.key_hash`, `uploads.upload_token_hash`, and `uploads.media_id` (verified in `sqlite_master` and duplicate-insert check).
+  - R-021 — Schema holds only `token_ciphertext` and hash columns; `createSession` stores only `sha256Hex(token)`, verified by `createSession > stores a 30-day expiry in UTC and only the SHA-256 hash of the token`.
+  - R-050 — `bun run start` with `TOKEN_KEY` unset exited with code 1 printing `TOKEN_KEY is required`; with `PORT` unset exited with code 1 printing `PORT is required`.
+  - R-052 — Verified by passing tests `environment validation > refuses a TOKEN_KEY decoding to 31 or 33 bytes and accepts 32 bytes` and `environment validation > refuses a missing PUBLIC_URL with an error naming PUBLIC_URL` in `src/env.test.ts`, plus `bun run start` refusing missing `TOKEN_KEY` / `PORT`.
+  - R-300 — `web/src/index.css` defines every Palette A Heraldic colour token and self-hosted `@fontsource-variable/schibsted-grotesk` + `@fontsource/ibm-plex-mono` fonts; verified emitted in `web/dist/assets/*.css` and bundled `.woff2` assets with no CDN font references or continuous CSS animations.
+  - R-405 — Single Bun process (`src/server.ts`) backed by SQLite (`src/db/client.ts`) and single `[processes.web]` in `ferrum.toml`.
+  - R-406 — No backup logic or backup configuration included.
+  - R-407 — Only the 6 tables of `spec/data.md` exist in `src/db/schema.ts`; no Meta content tables stored.
+  - R-409 — Verified by `src/env.test.ts` and `bun run start` exiting non-zero naming missing `TOKEN_KEY` or `PORT`.
+  - R-412 — `createSession` generates 32 rejection-sampled base62 chars, stores only SHA-256 hash with 30-day expiry, and returns `iherald_session=<token>; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=2592000`; verified by `src/auth/session.test.ts`.
+  - R-419 — All stored timestamp columns are UTC integer milliseconds; verified in `src/db/schema.ts` and `src/auth/session.test.ts`.
+  - R-421 — No money or currency handling present.
+  - R-422 — Single `Bun.serve` process in `src/server.ts` serves `/healthz` (`ok`), static assets from `web/dist`, SPA routes (`/`, `/keys`), 404 JSON on unmatched `/api/*`, and 404 on unmatched `/auth/*`, `/mcp`, `/upload/*`, `/media/*` (verified with `curl`).
+  - R-423 — Vite + React + Tailwind v4 (`@tailwindcss/vite`) builds `web/dist` served by Bun with locally bundled Schibsted Grotesk and IBM Plex Mono (verified by `bun run build` and `curl`).
+  - R-424 — SQLite via `bun:sqlite` and `drizzle-orm/bun-sqlite` (`src/db/client.ts`, `src/db/migrate.ts`), verified by `bun run db:migrate` and `bun test`.
+  - R-428 — `ferrum.toml` configured per `ferrum-app` skill (`runtime = "bun"`, `install`, `build`, `migrate`, `upload_limit = "300M"`, `[processes.web]`, `[env]` `required = ["PUBLIC_URL", "TOKEN_KEY"]`, `[env.STATE_DIR]` `default = "{{shared}}/state"`, no `PORT`/`HOST`).
+  - R-429 — `bunfig.toml` preloads `src/test-preload.ts` with `PUBLIC_URL=https://iherald.test`, valid `TOKEN_KEY`, `PORT=4000`, and a fresh migrated temp `STATE_DIR`; `bun test` passes 3 tests across 2 files with no live Meta calls.
+  - R-431 — `STATE_DIR` read from env (`ferrum.toml` default `{{shared}}/state`), binds `HOST`/`PORT`, `/healthz` returns `ok` without touching SQLite, and `ferrum.toml` sets `upload_limit = "300M"`.
+- **Tests:** planned: `environment validation > refuses a TOKEN_KEY decoding to 31 or 33 bytes and accepts 32 bytes`, `environment validation > refuses a missing PUBLIC_URL with an error naming PUBLIC_URL`, `createSession > stores a 30-day expiry in UTC and only the SHA-256 hash of the token`
+- **Deviations:** none
+- **Decided for the user:** none
+- **For plans that depend on this one:**
+  - Every timestamp column in `src/db/schema.ts` is `integer` UTC milliseconds (`number`), and `passkeys.publicKey` is `blob(..., { mode: "buffer" })` (`Buffer`).
+  - `src/db/client.ts` exports a lazily initialized `db` proxy (opens `<stateDir>/iherald.db` on first use via `getCliEnv().stateDir`) and `src/db/migrate.ts` exports `runMigrations(stateDir)`.
+  - `@modelcontextprotocol/sdk` (`1.32.3`, with `WebStandardStreamableHTTPServerTransport` at `@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js`) and `zod` (`4.6.7`) are installed.
+  - `web/src/index.css` defines Tailwind v4 `@theme static` tokens `--color-bg`, `--color-panel`, `--color-ink`, `--color-primary`, `--color-gold`, `--color-ok`, `--color-danger`, `--color-muted`, `--color-rule`, `--color-shield-azure`, `--color-shield-vert`, `--color-shield-purpure`, `--color-shield-tenne`, `--color-shield-sable`, plus `font-sans` and `font-mono`.
+  - `web/src/App.tsx` exports `navigate(to: string)` and passes `{ token }` to `RegisterPasskey`.
