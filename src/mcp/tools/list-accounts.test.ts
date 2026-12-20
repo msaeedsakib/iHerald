@@ -3,12 +3,14 @@ import { db } from "../../db/client";
 import { accessKeys, businesses } from "../../db/schema";
 import { sha256Hex } from "../../lib/crypto";
 import { encryptToken } from "../../lib/token-crypto";
+import { dropPageCache, resolvePage } from "../../meta/page-cache";
 import { handleMcpRequest } from "../endpoint";
 
 const originalFetch = globalThis.fetch;
 
 afterEach(() => {
   globalThis.fetch = originalFetch;
+  dropPageCache();
   db.delete(businesses).run();
   db.delete(accessKeys).run();
 });
@@ -246,5 +248,47 @@ describe("list_accounts", () => {
         },
       ],
     });
+  });
+
+  test("after list_accounts, resolving one of the returned Page ids makes no me/accounts call", async () => {
+    const token = "EAAListAccountsCacheToken_5555";
+    const inserted = db
+      .insert(businesses)
+      .values({
+        name: "Irixsoft",
+        tokenCiphertext: encryptToken(token),
+        tokenHash: sha256Hex(token),
+        tokenEnding: "5555",
+        shieldColour: "#2A4B9B",
+        createdAt: 1_000,
+      })
+      .returning({ id: businesses.id })
+      .get();
+
+    let fetchCount = 0;
+    mockFetch(async () => {
+      fetchCount += 1;
+      return Response.json({
+        data: [
+          {
+            id: "page_cached_by_list",
+            name: "Irixsoft",
+            access_token: "EAAPageToken_cached",
+          },
+        ],
+      });
+    });
+
+    const { isError } = await callListAccountsViaMcp();
+    expect(isError).toBeUndefined();
+    expect(fetchCount).toBe(1);
+
+    const resolved = await resolvePage("page_cached_by_list");
+    expect(resolved).toEqual({
+      businessId: inserted.id,
+      pageId: "page_cached_by_list",
+      pageToken: "EAAPageToken_cached",
+    });
+    expect(fetchCount).toBe(1);
   });
 });
