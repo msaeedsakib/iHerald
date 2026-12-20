@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Shell } from "./Shell";
 import AgentKeys from "./screens/AgentKeys";
 import Businesses from "./screens/Businesses";
 import RegisterPasskey from "./screens/RegisterPasskey";
@@ -36,8 +37,16 @@ export default function App() {
   }
 
   if (pathname === "/keys") {
-    return <AgentKeys />;
+    return (
+      <Shell active="keys">
+        <AgentKeys />
+      </Shell>
+    );
   }
 
-  return <Businesses />;
+  return (
+    <Shell active="businesses">
+      <Businesses />
+    </Shell>
+  );
 }
