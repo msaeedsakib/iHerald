@@ -2,6 +2,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { listBusinesses } from "../../businesses/store";
 import { fetchAccounts } from "../../meta/accounts";
 import { GraphError, TOOL_TIMEOUT_MS } from "../../meta/graph";
+import { cacheGeneration, storeAccounts } from "../../meta/page-cache";
 import { toolHandler } from "../result";
 
 export type ListAccountsInstagram = {
@@ -31,10 +32,12 @@ export async function listAccounts(): Promise<ListAccountsResult> {
     return { businesses: [] };
   }
 
+  const generation = cacheGeneration();
   const businesses = await Promise.all(
     saved.map(async (business): Promise<ListAccountsBusiness> => {
       try {
         const pages = await fetchAccounts(business.token, TOOL_TIMEOUT_MS);
+        storeAccounts(business.id, pages, generation);
         return {
           name: business.name,
           pages: pages.map((page) => ({
