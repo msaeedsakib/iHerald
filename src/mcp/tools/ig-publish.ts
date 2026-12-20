@@ -405,7 +405,7 @@ export function registerIgPublish(server: McpServer): void {
     {
       description:
         "Publish an image, carousel, reel or story to a linked Instagram account. Waits up to 5 minutes for Meta to process any video and returns the media_id and permalink.",
-      inputSchema: {
+      inputSchema: z.strictObject({
         instagram_account_id: z
           .string()
           .min(1)
@@ -422,7 +422,7 @@ export function registerIgPublish(server: McpServer): void {
           .string()
           .optional()
           .describe("Post caption. Optional for image, carousel and reel; not allowed for story."),
-      },
+      }),
     },
     toolHandler(async (args: IgPublishArgs) => igPublish(args)),
   );
