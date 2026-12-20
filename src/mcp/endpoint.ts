@@ -76,7 +76,7 @@ export async function handleMcpRequest(
 
   const server = new McpServer({
     name: "iherald",
-    version: "0.1.0",
+    version: "0.1.1",
   });
   registerTools(server);
 
