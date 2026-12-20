@@ -67,9 +67,9 @@ export function Shell({ active, children }: ShellProps) {
     <div className="grid min-h-screen grid-cols-[64px_1fr] gap-3.5 bg-bg p-3.5 text-ink">
       <nav
         aria-label="Primary"
-        className="sticky top-3.5 flex w-16 flex-col items-center gap-2 self-start rounded-[32px] bg-ink py-3 shadow-[0_6px_18px_rgba(28,31,38,0.18)]"
+        className="sticky top-3.5 flex h-[calc(100dvh-28px)] w-16 flex-col items-center gap-2 self-start rounded-[32px] bg-ink py-3 shadow-[0_6px_18px_rgba(28,31,38,0.18)]"
       >
-        <img src="/iherald.svg" alt="iHerald" className="mt-0.5 mb-2.5 h-9 w-9" />
+        <img src="/iherald.svg" alt="iHerald" className="mt-0.5 mb-2.5 h-9 w-9 rounded-full" />
 
         <button
           type="button"
@@ -123,14 +123,12 @@ export function Shell({ active, children }: ShellProps) {
           </svg>
         </button>
 
-        <div className="h-[70px]" aria-hidden="true" />
-
         <button
           type="button"
           title="Sign out"
           aria-label="Sign out"
           disabled={signingOut}
-          className="grid h-[42px] w-[42px] place-items-center rounded-full text-[#9AA1AE] cursor-pointer hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+          className="mt-auto grid h-[42px] w-[42px] place-items-center rounded-full text-[#9AA1AE] cursor-pointer hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
           onClick={() => {
             void handleSignOut();
           }}
