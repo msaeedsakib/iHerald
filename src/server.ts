@@ -1,5 +1,6 @@
 import { statSync } from "node:fs";
 import { resolve, sep } from "node:path";
+import { handleSignInOptions, handleSignInVerify } from "./auth/signin";
 import { EnvError, getEnv } from "./env";
 
 const webDistDir = resolve(import.meta.dir, "../web/dist");
@@ -58,6 +59,8 @@ const server = Bun.serve({
   port: env.port,
   routes: {
     "/healthz": () => new Response("ok"),
+    "/auth/signin/options": { POST: handleSignInOptions },
+    "/auth/signin/verify": { POST: handleSignInVerify },
   },
   fetch(request) {
     const { pathname } = new URL(request.url);
