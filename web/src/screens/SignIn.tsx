@@ -81,12 +81,7 @@ export default function SignIn() {
     <main className="flex min-h-screen items-center justify-center bg-bg px-6 py-16 text-ink">
       <div className="w-full max-w-[340px]">
         <div className="mb-[18px] flex items-center gap-3 text-2xl font-bold tracking-[-0.01em] text-ink">
-          <svg viewBox="0 0 24 29" className="h-8 w-[26px] shrink-0" aria-hidden="true">
-            <path
-              d="M1 1 H23 V12 C23 20 17 25 12 27.5 C7 25 1 20 1 12 Z"
-              className="fill-gold"
-            />
-          </svg>
+          <img src="/iherald.svg" alt="" className="h-9 w-9 shrink-0" />
           <h1>iHerald</h1>
         </div>
 

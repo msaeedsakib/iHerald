@@ -111,12 +111,7 @@ export default function RegisterPasskey({ token }: RegisterPasskeyProps) {
     <main className="min-h-screen bg-bg px-6 py-14 text-ink">
       <div className="mx-auto max-w-[340px]">
         <div className="mb-5 flex items-center gap-3 text-2xl font-bold tracking-[-0.01em] text-ink">
-          <svg viewBox="0 0 24 29" aria-hidden="true" className="h-8 w-[26px] shrink-0">
-            <path
-              d="M1 1 H23 V12 C23 20 17 25 12 27.5 C7 25 1 20 1 12 Z"
-              className="fill-gold"
-            />
-          </svg>
+          <img src="/iherald.svg" alt="" className="h-9 w-9 shrink-0" />
           <span>iHerald</span>
         </div>
 
