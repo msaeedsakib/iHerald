@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, api } from "../api";
 import { Shield } from "../components/Shield";
 import { Banner, Button, Mono } from "../components/ui";
+import { AddBusinessDialog } from "./AddBusinessDialog";
 
 export type BusinessPage = {
   id: string;
@@ -29,6 +30,7 @@ type LoadState =
 
 export default function Businesses() {
   const [state, setState] = useState<LoadState>({ kind: "loading" });
+  const [addOpen, setAddOpen] = useState(false);
   const requestIdRef = useRef(0);
 
   const loadBusinesses = useCallback(async () => {
@@ -62,7 +64,11 @@ export default function Businesses() {
     <main className="min-w-0 text-ink">
       <div className="mx-1 mt-1.5 mb-3 flex items-center justify-between gap-4">
         <h1 className="text-[20px] font-semibold tracking-[-0.01em] text-ink">Businesses</h1>
-        <Button variant="primary" className="rounded-full px-4 font-semibold">
+        <Button
+          variant="primary"
+          className="rounded-full px-4 font-semibold"
+          onClick={() => setAddOpen(true)}
+        >
           Add business
         </Button>
       </div>
@@ -96,7 +102,11 @@ export default function Businesses() {
               No businesses yet. Add one with a system user token from Meta Business settings, and
               its Pages and Instagram accounts will appear here.
             </p>
-            <Button variant="primary" className="rounded-full px-4 font-semibold">
+            <Button
+              variant="primary"
+              className="rounded-full px-4 font-semibold"
+              onClick={() => setAddOpen(true)}
+            >
               Add business
             </Button>
           </div>
@@ -186,6 +196,14 @@ export default function Businesses() {
           </div>
         ) : null}
       </section>
+
+      <AddBusinessDialog
+        open={addOpen}
+        onClose={() => setAddOpen(false)}
+        onSaved={() => {
+          void loadBusinesses();
+        }}
+      />
     </main>
   );
 }
