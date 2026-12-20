@@ -13,6 +13,7 @@ import { handleSignInOptions, handleSignInVerify } from "./auth/signin";
 import { startCleanup } from "./cleanup";
 import { EnvError, getEnv } from "./env";
 import { handleMcpRequest } from "./mcp/endpoint";
+import { handleUploadPut } from "./media/uploads";
 
 const webDistDir = resolve(import.meta.dir, "../web/dist");
 const indexHtmlPath = resolve(webDistDir, "index.html");
@@ -72,6 +73,7 @@ const apiNotFound = withApi(() => Response.json({ error: "not found" }, { status
 const server = Bun.serve({
   hostname: env.host,
   port: env.port,
+  maxRequestBodySize: 512 * 1024 * 1024,
   routes: {
     "/healthz": () => new Response("ok"),
     "/auth/signin/options": { POST: handleSignInOptions },
@@ -114,6 +116,7 @@ const server = Bun.serve({
           : Response.json({ error: "method not allowed" }, { status: 405 }),
       )(request),
     "/mcp": (request) => handleMcpRequest(request),
+    "/upload/:token": { PUT: (request) => handleUploadPut(request, request.params.token) },
   },
   fetch(request) {
     const { pathname } = new URL(request.url);
