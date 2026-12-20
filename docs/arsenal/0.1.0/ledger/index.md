@@ -7,6 +7,10 @@
 | 02 | Passkey registration | merged | 02-passkey-registration.md |
 | 03 | Passkey sign-in | merged | 03-passkey-sign-in.md |
 | 04 | Sessions, shell and cleanup | merged | 04-sessions-shell-cleanup.md |
+| 05 | Businesses list | merged | 05-businesses-list.md |
+| 06 | Agent keys | merged | 06-agent-keys.md |
+| 07 | Add business | merged | 07-add-business.md |
+| 08 | MCP endpoint and list_accounts | merged | 08-mcp-endpoint-list-accounts.md |
 
 ## For every later plan
 - Plan 01: Timestamp columns in `src/db/schema.ts` store UTC epoch milliseconds as `integer` (`number`). `passkeys.publicKey` uses `blob(..., { mode: "buffer" })` (`Buffer`).
