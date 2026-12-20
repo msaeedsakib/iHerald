@@ -273,6 +273,26 @@ describe("ig_publish", () => {
     expect(metaCalls).toBe(0);
   });
 
+  test("an image call carrying schedule_time is refused over MCP with no Meta call instead of publishing at once", async () => {
+    const key = seedBusinessAndKey();
+
+    let metaCalls = 0;
+    mockFetch(async (input) => {
+      metaCalls += 1;
+      throw new Error(`Unexpected fetch: ${typeof input === "string" ? input : input.toString()}`);
+    });
+
+    const refused = await callIgPublishViaMcp(key, {
+      instagram_account_id: IG_USER_ID,
+      type: "image",
+      media: ["https://example.com/a.jpg"],
+      schedule_time: "2026-12-25T09:00:00Z",
+    });
+
+    expect(refused.isError).toBe(true);
+    expect(metaCalls).toBe(0);
+  });
+
   test("an outside carousel URL whose HEAD says video/mp4 counts as a video, one whose HEAD fails but whose path ends .jpeg counts as an image, and one with neither is refused with Cannot tell whether <url> is an image or a video", async () => {
     seedBusinessAndKey();
     const videoUrl = "https://cdn.example.com/assets/clip-no-ext";
