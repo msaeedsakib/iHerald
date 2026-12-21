@@ -9,7 +9,7 @@ Write distinct ad variations from a business's confirmed facts, and score ads be
 
 ## Brand file
 
-Each business has one, outside any repository: `~/.iherald/<business>/brand.md`.
+Each business has one, outside any repository: `~/.iherald/<business>/brand.md`. Folders are named in lowercase with hyphens. List the existing ones first and ask if it is unclear which business is meant.
 
 ```markdown
 # <Business>
@@ -25,7 +25,7 @@ How we sound, words we never use, languages
 Landing page for each offer
 ```
 
-If the file is missing, draft it from the website and from the business's recent posts (iHerald tools `list_accounts`, `fb_list_posts`, `ig_list_media`). Show the draft and get the facts confirmed before writing any ads. Save only what the user confirmed.
+Writing ads needs this file. Scoring an ad does not. If it is missing, draft it from the website and from the business's recent posts (iHerald tools `list_accounts`, `fb_list_posts`, `ig_list_media`). Show the draft and get the facts confirmed before writing any ads. Save only what the user confirmed.
 
 ## Writing variations
 
@@ -38,7 +38,7 @@ If the file is missing, draft it from the website and from the business's recent
    - **Long:** a hook, the story or the detail, the offer, the next step.
 5. Give each one a primary text, a headline and a call to action. The first line has to work alone, because feeds cut the rest.
 6. Score all of them, rewrite any with a hook below 7 once, and score those again.
-7. Save to `~/.iherald/<business>/ad-copy/<date>-<offer>.md` and show the best three first, saying why.
+7. Save to `~/.iherald/<business>/ad-copy/<date>-<offer>.md`, adding the time if that file exists, and show the best three first, saying why.
 
 ## Scoring
 
@@ -48,12 +48,12 @@ Score each dimension from 1 to 10, with one sentence saying what holds it back:
 | --- | --- |
 | Hook | The first line stops the right person and makes sense alone |
 | Copy | Specific, easy to read, no filler |
-| Call to action | One clear next step that matches the landing page |
+| Call to action | One clear next step that matches the landing page. Without the page, judge only how clear the step is and say so |
 | Emotion | Speaks to something the customer really feels |
 | Offer | What you get, the price and the conditions are clear |
 | Image and copy match | They tell the same story. Mark "not scored" when no image was given |
 
-Do not average the scores into one number. Name the weakest dimension and give a rewritten line that fixes it.
+Do not average the scores into one number. Name the weakest dimension. For the user's own ad, give a rewritten line that fixes it, with a placeholder such as `[price]` for any fact that is not confirmed. For a competitor's ad, describe the weakness only.
 
 These scores are an opinion that helps choose what to test. They do not predict results. Say so whenever scores are shown.
 

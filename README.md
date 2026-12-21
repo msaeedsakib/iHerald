@@ -152,7 +152,7 @@ iHerald itself does not handle ads. The agent skills in [skills/](skills/) cover
 
 | Skill | What it does |
 | --- | --- |
-| [`competitor-watch`](skills/competitor-watch/SKILL.md) | Saves competitors' public ads from the Meta Ad Library and reports what is new, which hooks and offers they use, and which angles nobody uses. |
+| [`competitor-watch`](skills/competitor-watch/SKILL.md) | Saves competitors' public ads from the Meta Ad Library and reports what is new, which hooks and offers they use, and which angles nobody uses. Needs at least one active ad account. |
 | [`ad-copy`](skills/ad-copy/SKILL.md) | Writes ad variations from a business's confirmed facts and scores ads before money is spent on them. |
 | [`ads-check`](skills/ads-check/SKILL.md) | Compares the last 7 days of an ad account with the 7 days before and lists delivery, tracking, fatigue and cost problems. |
 
@@ -163,7 +163,7 @@ Install for Claude Code from the repository root:
 ```bash
 mkdir -p ~/.claude/skills
 for skill in competitor-watch ad-copy ads-check; do
-  ln -s "$PWD/skills/$skill" ~/.claude/skills/$skill
+  ln -sfn "$PWD/skills/$skill" ~/.claude/skills/$skill
 done
 ```
 
